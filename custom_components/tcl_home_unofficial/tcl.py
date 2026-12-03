@@ -29,18 +29,27 @@ class TclApiError(Exception):
 
 
 def parse_json_response(response, context: str) -> dict:
-    """Parse a TCL response body, reporting what actually arrived when it is not JSON."""
+    """Parse a TCL response body, reporting its type and size when it is not JSON."""
     try:
         return response.json()
     except ValueError as err:
         # UnicodeDecodeError is a ValueError, so an undecodable (still compressed)
-        # body lands here too.
+        # body lands here too. The body stays out of the message: on the login,
+        # refresh and credentials calls it can hold tokens, and the message
+        # reaches the log and the diagnostics download.
         raise TclApiError(
             f"{context}: HTTP {response.status_code} body was not JSON"
             f" (content-type={response.headers.get('content-type')},"
-            f" content-encoding={response.headers.get('content-encoding')}):"
-            f" {response.content[:200]!r}"
+            f" content-encoding={response.headers.get('content-encoding')},"
+            f" {len(response.content)} bytes)"
         ) from err
+
+
+def log_http_failure(context: str, response, verbose_logging: bool) -> None:
+    """Log a non-200 answer. Its body can echo the request, so only verbose logging shows it."""
+    _LOGGER.error("%s: failed with HTTP %s", context, response.status_code)
+    if verbose_logging:
+        _LOGGER.info("%s response: %s", context, response.text[:500])
 
 
 
@@ -369,11 +378,7 @@ async def do_account_auth(
     response = await httpx_client.post(login_url, json=payload, headers=headers, timeout=15)
 
     if response.status_code != 200:
-        _LOGGER.error(
-            "TCL-Service.do_account_auth: login failed with HTTP %s: %s",
-            response.status_code,
-            response.text[:500],
-        )
+        log_http_failure("TCL-Service.do_account_auth", response, verbose_logging)
         return None
 
     response_obj = parse_json_response(response, "TCL-Service.do_account_auth")
@@ -415,11 +420,7 @@ async def get_cloud_urls(
     httpx_client = get_async_client(hass)
     response = await httpx_client.post(cloud_urls, json=payload, headers=headers, timeout=15)
     if response.status_code != 200:
-        _LOGGER.error(
-            "TCL-Service.get_cloud_urls: failed with HTTP %s: %s",
-            response.status_code,
-            response.text[:500],
-        )
+        log_http_failure("TCL-Service.get_cloud_urls", response, verbose_logging)
         return None
 
     response_obj = parse_json_response(response, "TCL-Service.get_cloud_urls")
@@ -463,11 +464,7 @@ async def refreshTokens(
     httpx_client = get_async_client(hass)
     response = await httpx_client.post(url, json=payload, headers=headers, timeout=15)
     if response.status_code != 200:
-        _LOGGER.error(
-            "TCL-Service.refreshTokens: failed with HTTP %s: %s",
-            response.status_code,
-            response.text[:500],
-        )
+        log_http_failure("TCL-Service.refreshTokens", response, verbose_logging)
         return None
 
     response_obj = parse_json_response(response, "TCL-Service.refreshTokens")
@@ -503,11 +500,7 @@ async def get_aws_credentials(
     httpx_client = get_async_client(hass)
     response = await httpx_client.post(url, json=payload, headers=headers, timeout=15)
     if response.status_code != 200:
-        _LOGGER.error(
-            "TCL-Service.get_aws_credentials: failed with HTTP %s: %s",
-            response.status_code,
-            response.text[:500],
-        )
+        log_http_failure("TCL-Service.get_aws_credentials", response, verbose_logging)
         return None
 
     response_obj = parse_json_response(response, "TCL-Service.get_aws_credentials")
