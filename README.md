@@ -1,6 +1,11 @@
 # ha-tcl-home-unofficial-integration  
 **TCL Home - Home Assistant integration (unofficial)**
 
+> Fork of [nemesa/ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration). On top of 3.16.0 it carries:
+> - sensors for compressor frequency, indoor coil temperature, outdoor fan speed and error codes on split units, and their room temperature with its decimal
+> - the climate temperature properties introduced in Home Assistant 2026.11 ([upstream pull request 103](https://github.com/nemesa/ha-tcl-home-unofficial-integration/pull/103))
+> - a fix for logins that fail with "Unknown error" ([upstream pull request 95](https://github.com/nemesa/ha-tcl-home-unofficial-integration/pull/95)), with response bodies kept out of error messages and the error log
+
 ## Supported device types
 - Split AC
 - Split AC Fresh air
