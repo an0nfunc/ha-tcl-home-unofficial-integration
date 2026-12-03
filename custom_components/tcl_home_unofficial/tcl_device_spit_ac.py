@@ -10,6 +10,14 @@ from .device_enums import ModeEnum
 from .device_features import DeviceFeatureEnum
 
 
+def reported_number(reported: dict, key: str, cast) -> int | float:
+    """Read a measured value. It has no desired state, so the delta is not consulted."""
+    try:
+        return cast(reported.get(key, -1))
+    except (TypeError, ValueError):
+        return -1
+
+
 @dataclass
 class TCL_SplitAC_DeviceData:
     def __init__(self, device_id: str, aws_thing_state: dict, delta: dict) -> None:
@@ -18,7 +26,7 @@ class TCL_SplitAC_DeviceData:
         self.beep_switch                = int(try_get_value(delta, aws_thing_state, "beepSwitch", -1))
         self.screen                     = int(try_get_value(delta, aws_thing_state, "screen", -1))
         self.target_temperature         = int(try_get_value(delta, aws_thing_state, "targetTemperature", -1))
-        self.current_temperature        = int(try_get_value(delta, aws_thing_state, "currentTemperature", -1))
+        self.current_temperature        = float(try_get_value(delta, aws_thing_state, "currentTemperature", -1))
         self.work_mode                  = int(try_get_value(delta, aws_thing_state, "workMode", -1))
         self.high_temperature_wind      = int(try_get_value(delta, aws_thing_state, "highTemperatureWind", -1))
         self.turbo                      = int(try_get_value(delta, aws_thing_state, "turbo", -1))
@@ -45,13 +53,18 @@ class TCL_SplitAC_DeviceData:
         self.new_wind_auto_switch       = int(try_get_value(delta, aws_thing_state, "newWindAutoSwitch", -1))
         self.new_wind_strength          = int(try_get_value(delta, aws_thing_state, "newWindStrength", -1))
         self.sensor_TVOC_value          = float(try_get_value(delta, aws_thing_state, "sensorTVOCValue", -1))
+        self.internal_unit_coil_temperature = reported_number(aws_thing_state, "internalUnitCoilTemperature", float)
+        self.compressor_frequency       = reported_number(aws_thing_state, "compressorFrequency", int)
+        self.external_unit_fan_speed    = reported_number(aws_thing_state, "externalUnitFanSpeed", int)
+        error_code = aws_thing_state.get("errorCode")
+        self.error_code                 = error_code if isinstance(error_code, list) else []
         
 
     device_id: str
     power_switch: int | bool
     beep_switch: int | bool
     target_temperature: int
-    current_temperature: int
+    current_temperature: float
     high_temperature_wind: int
     turbo: int
     silence_switch: int
@@ -78,6 +91,10 @@ class TCL_SplitAC_DeviceData:
     new_wind_switch: int
     new_wind_auto_switch: int
     new_wind_strength: int
+    internal_unit_coil_temperature: float
+    compressor_frequency: int
+    external_unit_fan_speed: int
+    error_code: list
 
 async def get_stored_spit_ac_data(
     hass: HomeAssistant, device_id: str

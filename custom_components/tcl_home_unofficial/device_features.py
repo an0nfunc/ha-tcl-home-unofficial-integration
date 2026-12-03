@@ -36,6 +36,9 @@ class DeviceFeatureEnum(StrEnum):
     SENSOR_PM25_SENSOR_LEVEL = "sensor.PM25SensorLevel"
     SENSOR_VOC_SENSOR_LEVEL = "sensor.VOCSensorLevel"
     SENSOR_WORK_TIME_DAILY = "sensor.work_time.daily"
+    SENSOR_COMPRESSOR_FREQUENCY = "sensor.compressor_frequency"
+    SENSOR_EXTERNAL_UNIT_FAN_SPEED = "sensor.external_unit_fan_speed"
+    SENSOR_ERROR_CODE = "sensor.error_code"
     SWITCH_POWER = "switch.powerSwitch"
     SWITCH_BEEP = "switch.beepSwitch"
     SWITCH_ECO = "switch.eco"
@@ -178,6 +181,18 @@ def getSupportedFeatures(
 
                 if has_property(aws_thing_state_reported, "externalUnitTemperature"):
                     features.append(DeviceFeatureEnum.SENSOR_EXTERNAL_UNIT_TEMPERATURE)
+
+                if has_property(aws_thing_state_reported, "internalUnitCoilTemperature"):
+                    features.append(DeviceFeatureEnum.SENSOR_INTERNAL_UNIT_COIL_TEMPERATURE)
+
+                if has_property(aws_thing_state_reported, "compressorFrequency"):
+                    features.append(DeviceFeatureEnum.SENSOR_COMPRESSOR_FREQUENCY)
+
+                if has_property(aws_thing_state_reported, "externalUnitFanSpeed"):
+                    features.append(DeviceFeatureEnum.SENSOR_EXTERNAL_UNIT_FAN_SPEED)
+
+                if has_property(aws_thing_state_reported, "errorCode"):
+                    features.append(DeviceFeatureEnum.SENSOR_ERROR_CODE)
 
                 if has_property(aws_thing_state_reported, "AIECOSwitch"):
                     features.append(DeviceFeatureEnum.SWITCH_AI_ECO)

@@ -2,7 +2,7 @@
 import logging
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity,SensorStateClass
-from homeassistant.const import UnitOfEnergy, UnitOfTemperature, UnitOfTime, PERCENTAGE
+from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfFrequency, UnitOfTemperature, UnitOfTime, PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .config_entry import New_NameConfigEntry
@@ -68,6 +68,43 @@ async def async_setup_entry(
                     type="ExternalUnitExhaustTemperature",
                     name="External Unit Exhaust Temperature",
                     value_fn=lambda device: device.data.external_unit_exhaust_temperature,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_COMPRESSOR_FREQUENCY in device.supported_features:
+            sensors.append(
+                IntNumberSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="CompressorFrequency",
+                    name="Compressor Frequency",
+                    device_classification=SensorDeviceClass.FREQUENCY,
+                    state_classification=SensorStateClass.MEASUREMENT,
+                    icon_fn=lambda device: "mdi:sine-wave",
+                    native_unit_of_measurement=UnitOfFrequency.HERTZ,
+                    value_fn=lambda device: device.data.compressor_frequency,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_EXTERNAL_UNIT_FAN_SPEED in device.supported_features:
+            sensors.append(
+                IntNumberSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="ExternalUnitFanSpeed",
+                    name="External Unit Fan Speed",
+                    device_classification=None,
+                    state_classification=SensorStateClass.MEASUREMENT,
+                    icon_fn=lambda device: "mdi:fan",
+                    native_unit_of_measurement=None,
+                    value_fn=lambda device: device.data.external_unit_fan_speed,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ERROR_CODE in device.supported_features:
+            sensors.append(
+                ErrorCodeSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="ErrorCode",
+                    name="Error Code",
                 )
             )
         if DeviceFeatureEnum.SENSOR_DEHUMIDIFIER_ENV_HUMIDITY in device.supported_features:
@@ -359,6 +396,27 @@ class IntNumberSensor(TclEntityBase, SensorEntity):
         return self.state_classification
     
     
+class ErrorCodeSensor(TclEntityBase, SensorEntity):
+    """The unit's active error codes, comma separated, or "none"."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:alert-circle-outline"
+
+    def __init__(
+        self,
+        coordinator: IotDeviceCoordinator,
+        device: Device,
+        type: str,
+        name: str,
+    ) -> None:
+        TclEntityBase.__init__(self, coordinator, type, name, device)
+
+    @property
+    def native_value(self) -> str:
+        self.device = self.coordinator.get_device_by_id(self.device.device_id)
+        return ", ".join(str(code) for code in self.device.data.error_code) or "none"
+
+
 class EnergyConsumptionSensor(TclEntityBase, SensorEntity):
     def __init__(
         self,

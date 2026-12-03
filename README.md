@@ -411,6 +411,18 @@ SENSOR_EXTERNAL_UNIT_EXHAUST_TEMPERATURE
 | :------------------------------------------------------------: | :-------------------------------------------------------------: |:-:|
 | TODO:add pic |TODO:add pic ||
 
+### SENSOR_COMPRESSOR_FREQUENCY
+
+SENSOR_COMPRESSOR_FREQUENCY - compressor frequency in Hz
+
+### SENSOR_EXTERNAL_UNIT_FAN_SPEED
+
+SENSOR_EXTERNAL_UNIT_FAN_SPEED - outdoor unit fan speed as the device reports it, without a unit
+
+### SENSOR_ERROR_CODE
+
+SENSOR_ERROR_CODE - the active error codes, comma separated, or "none"
+
 ### USER_CONFIG_BEHAVIOR_MEMORIZE_TEMP_BY_MODE
 
 USER_CONFIG_BEHAVIOR_MEMORIZE_TEMP_BY_MODE
